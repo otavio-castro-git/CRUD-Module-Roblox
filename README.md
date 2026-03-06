@@ -1,32 +1,32 @@
 # CRUD DataStore Module — Roblox
 
-Um módulo Lua para **Roblox Studio** que simplifica o uso do `DataStoreService`, oferecendo operações de **Criar, Ler, Atualizar, Incrementar e Deletar** dados de jogadores de forma segura e versátil.
+A Lua module for **Roblox Studio** that simplifies the use of `DataStoreService`, providing **Create, Read, Update, Increment and Delete** operations for player data in a safe and versatile way.
 
 ---
 
-## Funcionalidades
+## Features
 
-- ✅ Todas as operações protegidas com `pcall`
-- ✅ Aceita **string** ou **tabela** como parâmetro de dados
-- ✅ `UpdateData` cria automaticamente se a chave não existir
-- ✅ Logs de erro detalhados no output do Studio
-- ✅ Tipagem com Luau (type annotations)
-
----
-
-## Instalação
-
-1. Abra o **Roblox Studio**
-2. No painel **Explorer**, clique com o botão direito em `ServerScriptService`
-3. Selecione **Insert Object → ModuleScript**
-4. Renomeie para `CRUD_Module`
-5. Cole o conteúdo do arquivo `CRUD_Module.lua` dentro do ModuleScript
+- ✅ All operations protected with `pcall`
+- ✅ Accepts both **string** or **table** as data parameter
+- ✅ `UpdateData` automatically creates the key if it doesn't exist
+- ✅ Detailed error logs in the Studio output
+- ✅ Luau type annotations
 
 ---
 
-## Como usar
+## Installation
 
-No topo do seu Script, importe o módulo:
+1. Open **Roblox Studio**
+2. In the **Explorer** panel, right-click `ServerScriptService`
+3. Select **Insert Object → ModuleScript**
+4. Rename it to `CRUD_Module`
+5. Paste the contents of `CRUD_Module.lua` into the ModuleScript
+
+---
+
+## Usage
+
+At the top of your Script, require the module:
 
 ```lua
 local CRUD_Module = require(game.ServerScriptService.CRUD_Module)
@@ -34,19 +34,19 @@ local CRUD_Module = require(game.ServerScriptService.CRUD_Module)
 
 ---
 
-## Documentação das Funções
+## Function Reference
 
 ---
 
-### `CreateData` — Criar dados
+### `CreateData` — Create data
 
-Cria/sobrescreve um dado no DataStore.
+Creates or overwrites a value in the DataStore.
 
 ```lua
--- Com string
+-- Single key
 CRUD_Module.CreateData(Player, "Coins", 500)
 
--- Com tabela (múltiplos dados de uma vez)
+-- Multiple keys at once
 CRUD_Module.CreateData(Player, {
     ["Coins"] = 500,
     ["XP"]    = 0,
@@ -54,56 +54,56 @@ CRUD_Module.CreateData(Player, {
 })
 ```
 
-> ⚠️ Use `CreateData` para inicializar dados de um jogador pela primeira vez.
+> ⚠️ Use `CreateData` to initialize a player's data for the first time.
 
 ---
 
-### `ReadData` — Ler dados
+### `ReadData` — Read data
 
-Lê um ou mais dados do DataStore.
+Reads one or more values from the DataStore.
 
 ```lua
--- Lendo um único dado (retorna o valor diretamente)
+-- Single key (returns the value directly)
 local coins = CRUD_Module.ReadData(Player, "Coins")
 print(coins) -- 500
 
--- Lendo múltiplos dados (retorna uma tabela)
-local dados = CRUD_Module.ReadData(Player, {"Coins", "XP", "Level"})
-print(dados["Coins"]) -- 500
-print(dados["XP"])    -- 0
-print(dados["Level"]) -- 1
+-- Multiple keys (returns a dictionary)
+local data = CRUD_Module.ReadData(Player, {"Coins", "XP", "Level"})
+print(data["Coins"]) -- 500
+print(data["XP"])    -- 0
+print(data["Level"]) -- 1
 ```
 
 ---
 
-### `UpdateData` — Atualizar dados
+### `UpdateData` — Update data
 
-Atualiza um dado existente. **Se não existir, cria automaticamente.**
+Updates an existing value. **Automatically creates it if it doesn't exist.**
 
 ```lua
--- Atualizando um único dado
+-- Single key
 CRUD_Module.UpdateData(Player, "Coins", 1000)
 
--- Atualizando múltiplos dados de uma vez
+-- Multiple keys at once
 CRUD_Module.UpdateData(Player, {
     ["Coins"] = 1000,
     ["Level"] = 2
 })
 ```
 
-> ⚠️ Prefira `UpdateData` no lugar de `CreateData` no dia a dia — ele é mais seguro pois usa `UpdateAsync` internamente.
+> 💡 Prefer `UpdateData` over `CreateData` in day-to-day use — it's safer as it uses `UpdateAsync` internally.
 
 ---
 
-### `IncrementData` — Incrementar dados numéricos
+### `IncrementData` — Increment numeric data
 
-Soma um valor a um dado numérico existente de forma **atômica** (seguro para múltiplos servidores).
+Adds a value to an existing numeric key **atomically** (safe across multiple servers).
 
 ```lua
--- Adicionando 50 coins
+-- Single key
 CRUD_Module.IncrementData(Player, "Coins", 50)
 
--- Incrementando múltiplos dados
+-- Multiple keys at once
 CRUD_Module.IncrementData(Player, {
     ["Coins"] = 50,
     ["XP"]    = 120,
@@ -111,72 +111,77 @@ CRUD_Module.IncrementData(Player, {
 })
 ```
 
-> ⚠️ Funciona **apenas com valores numéricos**. Usar em strings vai causar erro no DataStore.
+> ⚠️ Works **only with numeric values**. Using it on strings will cause a DataStore error.
 
 ---
 
-### `DeleteData` — Deletar dados
+### `DeleteData` — Delete data
 
-Remove um ou mais dados do DataStore permanentemente.
+Permanently removes one or more keys from the DataStore.
 
 ```lua
--- Deletando um único dado
+-- Single key
 CRUD_Module.DeleteData(Player, "Coins")
 
--- Deletando múltiplos dados (aceita lista simples ou tabela com valores)
+-- Multiple keys — accepts both formats below
 CRUD_Module.DeleteData(Player, {"Coins", "XP", "Level"})
 
 CRUD_Module.DeleteData(Player, {
-    ["Coins"] = 500, -- o valor é ignorado, só a chave importa
+    ["Coins"] = 500, -- value is ignored, only the key matters
     ["XP"]    = 0
 })
 ```
 
-> ⚠️ Esta operação é **irreversível**. Use com cuidado.
+> ⚠️ This operation is **irreversible**. Use with caution.
 
 ---
 
+## Best Practices
 
-### Quando chamar cada função?
+### When to call each function?
 
-| Situação | Função recomendada |
+| Situation | Recommended function |
 |---|---|
-| Jogador entrou no jogo pela primeira vez | `CreateData` |
-| Jogador ganhou coins, XP, kills... | `IncrementData` |
-| Jogador trocou de arma, roupa, nivel... | `UpdateData` |
-| Ler o progresso para exibir na tela | `ReadData` |
-| Resetar progresso do jogador | `DeleteData` |
+| Player joins for the first time | `CreateData` |
+| Player earns coins, XP, kills... | `IncrementData` |
+| Player changes weapon, outfit, level... | `UpdateData` |
+| Reading progress to display on screen | `ReadData` |
+| Resetting a player's progress | `DeleteData` |
 
-### Salvar ao sair do jogo
+### Saving on player leave
 
-O módulo não faz autosave — **você decide quando salvar.** O recomendado é sempre salvar quando o jogador ganhar algo novo e também ao sair:
+The module does not autosave — **you decide when to save.** The recommended approach is to always save when the player earns something new and also when they leave:
 
 ```lua
 local Players = game:GetService("Players")
 
 Players.PlayerRemoving:Connect(function(Player)
     CRUD_Module.UpdateData(Player, {
-        ["Coins"] = leaderboard.Coins.Value,
-        ["XP"]    = leaderboard.XP.Value,
-        ["Level"] = leaderboard.Level.Value
+        ["Coins"] = leaderstats.Coins.Value,
+        ["XP"]    = leaderstats.XP.Value,
+        ["Level"] = leaderstats.Level.Value
     })
 end)
 ```
 
-### Salvar ao ganhar XP
+### Saving on XP gain
 
 ```lua
--- Dentro do seu sistema 
 local function GiveXP(Player, amount)
     CRUD_Module.IncrementData(Player, "XP", amount)
 end
 ```
 
+---
+
+## Requirements
+
+- Roblox Studio
+- `DataStoreService` enabled in your game settings
+  - *File → Game Settings → Security → Enable Studio Access to API Services*
 
 ---
 
-## 🔧 Requisitos
+## 🚧 Work in Progress
 
-- Roblox Studio
-- `DataStoreService` habilitado nas configurações do jogo
-  - *File → Game Settings → Security → Enable Studio Access to API Services*
+This module is still under active development. Features, function signatures, or behaviors **may change in future updates**. Contributions and suggestions are welcome — feel free to open an issue or pull request.
